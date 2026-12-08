@@ -1,0 +1,36 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/user/project.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'docker build -t myapp:latest .'
+            }
+        }
+
+        stage('Dependency Scan') {
+            steps {
+                sh 'pip-audit'
+            }
+        }
+
+        stage('Container Scan') {
+            steps {
+                sh 'trivy image myapp:latest'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploy only after security approval'
+            }
+        }
+    }
+}
